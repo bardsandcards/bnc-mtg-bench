@@ -248,14 +248,29 @@ class ScryfallIndex:
                        color_identity_json, keywords_json, legalities_json,
                        power, toughness, loyalty
                 FROM scryfall_cards
-                GROUP BY lower(name)
+                WHERE coalesce(type_line, '') NOT LIKE 'Token %'
+                  AND coalesce(type_line, '') NOT IN ('Emblem', 'Card')
+                ORDER BY
+                  CASE
+                    WHEN json_extract(legalities_json, '$.commander') = 'legal' THEN 0
+                    WHEN json_extract(legalities_json, '$.vintage') = 'legal' THEN 1
+                    WHEN json_extract(legalities_json, '$.commander') = 'banned' THEN 2
+                    ELSE 3
+                  END,
+                  rowid
                 """
             ).fetchall()
             cards: list[OracleCard] = []
+            seen_lower: set[str] = set()
             for r in rows:
+                name_str = str(r["name"])
+                key = name_str.lower()
+                if key in seen_lower:
+                    continue
+                seen_lower.add(key)
                 cards.append(
                     OracleCard(
-                        name=str(r["name"]),
+                        name=name_str,
                         mana_cost=str(r["mana_cost"] or ""),
                         cmc=float(r["cmc"] or 0.0),
                         type_line=str(r["type_line"] or ""),
