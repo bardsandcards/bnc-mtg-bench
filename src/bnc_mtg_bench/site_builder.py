@@ -971,14 +971,21 @@ SITE_JS = r"""(function () {
     return lines.join("");
   }
 
-  function issueUrl(it, presetAssessment) {
+  function verifyUrl(it) {
+    const params = new URLSearchParams({
+      template: "item-verify.yml",
+      title: `[Verified] ${it.id}`,
+      item_id: it.id,
+    });
+    return `https://github.com/${repo}/issues/new?${params.toString()}`;
+  }
+
+  function issueUrl(it) {
     const params = new URLSearchParams({
       template: "item-review.yml",
-      title: `[Review] ${it.id}: `,
+      title: `[Issue] ${it.id}: `,
       item_id: it.id,
-      suite: it.suite,
     });
-    if (presetAssessment) params.set("assessment", presetAssessment);
     return `https://github.com/${repo}/issues/new?${params.toString()}`;
   }
 
@@ -1258,8 +1265,8 @@ SITE_JS = r"""(function () {
           <div class="item-foot">
             <div class="foot-actions">
               <div class="mode-group">
-                <a class="btn btn-ok review-action-link" data-id="${esc(it.id)}" data-status="verified" data-label="Looks right" href="${esc(issueUrl(it, "Verified accurate"))}" target="_blank" rel="noopener">✓ Looks right (GitHub ↗)</a>
-                <a class="btn btn-primary review-action-link" data-id="${esc(it.id)}" data-status="flagged" data-label="Issue reported" href="${esc(issueUrl(it, ""))}" target="_blank" rel="noopener">⚑ Report an issue (GitHub ↗)</a>
+                <a class="btn btn-ok review-action-link" data-id="${esc(it.id)}" data-status="verified" data-label="Looks right" href="${esc(verifyUrl(it))}" target="_blank" rel="noopener">✓ Looks right (GitHub ↗)</a>
+                <a class="btn btn-primary review-action-link" data-id="${esc(it.id)}" data-status="flagged" data-label="Issue reported" href="${esc(issueUrl(it))}" target="_blank" rel="noopener">⚑ Report an issue (GitHub ↗)</a>
               </div>
               <div class="mode-group">
                 <button type="button" class="btn btn-sm copy-btn" data-id="${esc(it.id)}" title="Copy a summary to paste into Discord or email">Copy note</button>
