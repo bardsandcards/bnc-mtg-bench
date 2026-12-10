@@ -8,8 +8,10 @@ build/
 *.egg-info/
 .cache/
 site/
+PLAN.md
 results/*.json
 results/*.jsonl
 results/*.md
 !results/.gitkeep
 !results/v0.1/*.md
+!results/v0.2/*.md
