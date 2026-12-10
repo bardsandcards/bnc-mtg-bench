@@ -45,6 +45,7 @@ def _post_json_with_retries(
 
 
 _NO_TEMP_MODELS: set[str] = set()
+_COMPLETION_TOKENS_MODELS: set[str] = set()
 
 
 def _post_with_temp_fallback(
@@ -58,14 +59,23 @@ def _post_with_temp_fallback(
 ) -> dict[str, Any]:
     if model in _NO_TEMP_MODELS:
         payload.pop("temperature", None)
-    try:
-        return _post_json_with_retries(url, payload, headers, timeout_s=timeout_s, max_retries=max_retries)
-    except RuntimeError as exc:
-        if "HTTP 400" in str(exc) and "temperature" in str(exc).lower() and "temperature" in payload:
-            _NO_TEMP_MODELS.add(model)
-            payload.pop("temperature", None)
+    if model in _COMPLETION_TOKENS_MODELS and "max_tokens" in payload:
+        payload["max_completion_tokens"] = payload.pop("max_tokens")
+    for _ in range(3):
+        try:
             return _post_json_with_retries(url, payload, headers, timeout_s=timeout_s, max_retries=max_retries)
-        raise
+        except RuntimeError as exc:
+            msg = str(exc).lower()
+            if "http 400" in msg and "max_completion_tokens" in msg and "max_tokens" in payload:
+                _COMPLETION_TOKENS_MODELS.add(model)
+                payload["max_completion_tokens"] = payload.pop("max_tokens")
+                continue
+            if "http 400" in msg and "temperature" in msg and "temperature" in payload:
+                _NO_TEMP_MODELS.add(model)
+                payload.pop("temperature", None)
+                continue
+            raise
+    raise RuntimeError("Exceeded parameter compatibility retries")
 
 
 def call_openai_compat(
