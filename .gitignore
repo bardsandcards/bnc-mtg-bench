@@ -9,5 +9,7 @@ build/
 .cache/
 site/
 results/*.json
+results/*.jsonl
 results/*.md
 !results/.gitkeep
+!results/v0.1/*.md
