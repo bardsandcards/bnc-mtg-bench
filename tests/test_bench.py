@@ -308,6 +308,7 @@ class BenchTests(unittest.TestCase):
             self.assertIn("https://yawgatog.com/resources/magic-rules/#R", html_text)
             self.assertIn("https://scryfall.com/search?q=", html_text)
             self.assertIn("toggle-hide-reviewed", html_text)
+            self.assertIn("layout-random", html_text)
             self.assertIn("localStorage", html_text)
             self.assertIn("Disallow: /", (out_dir / "robots.txt").read_text(encoding="utf-8"))
             self.assertTrue((out_dir / ".nojekyll").exists())
