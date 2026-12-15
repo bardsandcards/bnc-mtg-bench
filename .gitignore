@@ -15,3 +15,5 @@ results/*.md
 !results/.gitkeep
 !results/v0.1/*.md
 !results/v0.2/*.md
+!results/v0.3/*.md
+!results/v0.4/*.md
